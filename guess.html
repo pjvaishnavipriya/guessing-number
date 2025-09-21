@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guess The Number</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            width: 380px;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            font-size: 28px;
+            color: #ffdd59;
+        }
+
+        h3 {
+            margin: 5px 0 20px;
+            font-size: 18px;
+            color: #dcdcdc;
+        }
+
+        input {
+            padding: 10px;
+            font-size: 16px;
+            width: 60%;
+            border: none;
+            border-radius: 8px;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #ff4757;
+        }
+
+        p {
+            font-size: 18px;
+            margin-top: 10px;
+        }
+
+        #score, #highscore {
+            font-weight: bold;
+            font-size: 20px;
+            margin-top: 15px;
+            transition: color 0.3s;
+        }
+
+        .score-high {
+            color: #2ed573;  /* Green */
+        }
+
+        .score-low {
+            color: #ff4757;  /* Red */
+        }
+
+        /* Celebration effect */
+        .celebrate {
+            animation: flash 0.5s alternate 6;
+        }
+
+        @keyframes flash {
+            from { background-color: #2ed573; }
+            to { background-color: #1e90ff; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Guess The Number 🎲</h1>
+        <h3>(Between 1 and 10)</h3>
+        <input id="guessnumber" type="number" placeholder="Enter number 1-10">
+        <br>
+        <button onclick="check()">Check</button>
+        <button onclick="resetGame()">Restart</button>
+        <p id="result">You Are Right/Wrong</p>
+        <p id="hint">💡 Hint will appear here</p>
+        <p id="score" class="score-high">Score: 10</p>
+        <p id="highscore">🏆 High Score: 0</p>
+    </div>
+
+    <script>
+        var guessnumber = document.getElementById("guessnumber");
+        var result = document.getElementById("result");
+        var hint = document.getElementById("hint");
+        var score = document.getElementById("score");
+        var highscoreEl = document.getElementById("highscore");
+
+        var randomNumber = Math.floor(Math.random() * 10) + 1;
+        var totalscore = 10;
+        var highscore = 0;
+
+        function check() {
+            var enterednumber = parseInt(guessnumber.value);
+
+            if (!enterednumber || enterednumber < 1 || enterednumber > 10) {
+                alert("⚠️ Please enter a number between 1 and 10!");
+                return;
+            }
+
+            if (enterednumber === randomNumber) {
+                result.textContent = "🎉 Correct! You Won!";
+                result.style.color = "#2ed573";
+                hint.textContent = "👏 Awesome!";
+                document.body.classList.add("celebrate");
+
+                // update high score
+                if (totalscore > highscore) {
+                    highscore = totalscore;
+                    highscoreEl.textContent = "🏆 High Score: " + highscore;
+                }
+
+                setTimeout(() => {
+                    document.body.classList.remove("celebrate");
+                }, 3000);
+
+                resetGame(true); // reset but keep highscore
+            } else {
+                totalscore -= 1;
+                score.textContent = "Score: " + totalscore;
+
+                if (totalscore < 5) {
+                    score.classList.remove("score-high");
+                    score.classList.add("score-low");
+                } else {
+                    score.classList.remove("score-low");
+                    score.classList.add("score-high");
+                }
+
+                result.textContent = "❌ Wrong!";
+                result.style.color = "#ff4757";
+
+                // give hint
+                if (enterednumber > randomNumber) {
+                    hint.textContent = "📉 Too High!";
+                } else {
+                    hint.textContent = "📈 Too Low!";
+                }
+            }
+
+            if (totalscore === 0) {
+                alert("😢 Game Over! The number was " + randomNumber);
+                resetGame();
+            }
+        }
+
+        function resetGame(keepHighScore = false) {
+            totalscore = 10;
+            randomNumber = Math.floor(Math.random() * 10) + 1;
+            score.textContent = "Score: " + totalscore;
+            score.classList.remove("score-low");
+            score.classList.add("score-high");
+            result.textContent = "You Are Right/Wrong";
+            result.style.color = "white";
+            hint.textContent = "💡 Hint will appear here";
+            guessnumber.value = "";
+
+            if (!keepHighScore) {
+                highscoreEl.textContent = "🏆 High Score: " + highscore;
+            }
+        }
+    </script>
+</body>
+</html>
